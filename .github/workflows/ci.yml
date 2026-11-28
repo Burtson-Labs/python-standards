@@ -1,0 +1,16 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  example:
+    uses: Burtson-Labs/actions/.github/workflows/python-ci.yaml@feat/rust-python-ci-1128
+    with:
+      working_directory: example
+      coverage_fail_under: '80'

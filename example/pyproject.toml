@@ -1,0 +1,103 @@
+# Template for a service or worker. Copy, rename, and keep the tool tables.
+[project]
+name = "acme-worker"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # Direct dependencies only, with a lower bound; uv.lock pins the rest.
+    "fastapi>=0.115",
+    "pydantic>=2.9",
+    "pyjwt[crypto]>=2.10",
+    "uvicorn>=0.32",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.14",
+    "mypy>=1.18",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "httpx>=0.27",
+]
+
+[tool.uv]
+# `uv sync --locked` fails when pyproject.toml and uv.lock disagree.
+package = false
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["."]
+
+[tool.ruff.format]
+quote-style = "double"
+line-ending = "lf"
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "N",        # pep8-naming
+    "UP",       # pyupgrade
+    "B",        # bugbear
+    "S",        # bandit (security)
+    "ASYNC",    # blocking calls in async code
+    "C4",       # comprehensions
+    "SIM",      # simplify
+    "PT",       # pytest style
+    "RET",      # return consistency
+    "PTH",      # pathlib over os.path
+    "LOG", "G", # logging: no f-strings in log calls
+    "T20",      # no print()
+    "BLE",      # no blind `except Exception` without re-raise
+    "TID",      # banned imports
+    "RUF",
+]
+ignore = [
+    "E501", # the formatter owns line length
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "PLR2004", "T20"]
+"scripts/**" = ["T20"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"jwt.decode".msg = "use the shared verify_token() helper; it enforces exp, aud, iss and algorithms"
+"pickle".msg = "never unpickle untrusted data; use JSON or safetensors"
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+# Legacy modules are listed below with ignore_errors and removed as they are
+# fixed. New modules are never added to that list.
+# [[tool.mypy.overrides]]
+# module = ["app.legacy_module"]
+# ignore_errors = true
+
+[[tool.mypy.overrides]]
+# Third-party packages without type hints.
+module = ["torch.*", "transformers.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+filterwarnings = ["error::DeprecationWarning:app.*"]
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+# fail_under = 80   # set per repository; critical paths are listed in the README
