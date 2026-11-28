@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   example:
-    uses: Burtson-Labs/actions/.github/workflows/python-ci.yaml@feat/rust-python-ci-1128
+    uses: Burtson-Labs/actions/.github/workflows/python-ci.yaml@main
     with:
       working_directory: example
       coverage_fail_under: '80'
