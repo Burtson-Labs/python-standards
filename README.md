@@ -55,7 +55,7 @@ It runs `uv sync --locked`, `ruff check`, `ruff format --check`, `mypy`, `pytest
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="https://icons.burtson.ai/svg-white/gauge.svg"/><img src="https://icons.burtson.ai/svg-black/gauge.svg" align="center" alt=""/></picture> Python version and uv
 
-- **Pin the interpreter** in `.python-version` (`3.12` today). The Dockerfile base image uses the same minor version; `requires-python` in `pyproject.toml` allows only that minor (`>=3.12,<3.13`).
+- **Pin the interpreter** in `.python-version` (3.12 or 3.13; new projects start on the newest minor their ML stack supports). The Dockerfile base image uses the same minor version; `requires-python` in `pyproject.toml` allows only that minor (for example `>=3.12,<3.13`).
 - **uv manages environments and the lock file.** Direct dependencies go in `pyproject.toml` with a lower bound; `uv.lock` pins every package with hashes and is committed.
 - `uv sync --locked` in CI and in the image build: it fails when the lock file and `pyproject.toml` disagree.
 - Development tools (ruff, mypy, pytest) live in `[dependency-groups] dev`, so their versions are locked too.
