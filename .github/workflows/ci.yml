@@ -15,3 +15,21 @@ jobs:
     with:
       working_directory: example
       coverage_fail_under: '80'
+
+  # Sentinel: static analysis, a secret scan over the whole history and a
+  # dependency audit, on every pull request and push to main.
+  sentinel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write # SARIF upload to code scanning
+      actions: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0 # full history, so the secret scan sees it
+          persist-credentials: false
+      - uses: Burtson-Labs/sentinel-audit@92d75402690302b9f1693a557eb66bf543369fd6 # v0.2.3
+        with:
+          fail-on: gate
